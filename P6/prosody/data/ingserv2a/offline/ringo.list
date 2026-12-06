@@ -1,0 +1,20 @@
+item({
+	[1] = {
+		["name"] = "active";
+		["attr"] = {
+			["xmlns"] = "http://jabber.org/protocol/chatstates";
+		};
+	};
+	["attr"] = {
+		["stamp_legacy"] = "20261206T15:53:34";
+		["type"] = "chat";
+		["to"] = "ringo@ingserv2a";
+		["from"] = "alex@ingserv2a/pc";
+		["id"] = "purple598f1093";
+		["stamp"] = "2026-12-06T15:53:34Z";
+	};
+	["key"] = "3VfO2bFyY7TBOlHL";
+	["when"] = 1796572414;
+	["with"] = "";
+	["name"] = "message";
+});
