@@ -1,0 +1,8 @@
+return {
+	[false] = {
+		["version"] = 1;
+		["pending"] = {
+			["alex@ingserv2a"] = true;
+		};
+	};
+};

@@ -1,0 +1,29 @@
+return {
+	["adri@ingserv2a"] = {
+		["name"] = "adri";
+		["ask"] = "subscribe";
+		["subscription"] = "none";
+		["groups"] = {
+			["Buddies"] = true;
+		};
+	};
+	["andrea@ingserv2a"] = {
+		["subscription"] = "none";
+		["ask"] = "subscribe";
+		["groups"] = {
+			["Buddies"] = true;
+		};
+		["name"] = "andrea";
+	};
+	["ringo@ingserv2a"] = {
+		["subscription"] = "both";
+		["groups"] = {
+			["Buddies"] = true;
+		};
+		["name"] = "ringo";
+	};
+	[false] = {
+		["version"] = 9;
+		["pending"] = {};
+	};
+};
