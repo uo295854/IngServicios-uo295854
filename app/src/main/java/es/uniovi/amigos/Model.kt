@@ -14,6 +14,7 @@ class Model {
     // los del JSON ("name", "lati", "longi"). El resto de campos (id, device)
     // se ignoran por ahora.
     data class Amigo(
+        val id: Int,
         val name: String,
         val lati: Double,
         val longi: Double
@@ -32,6 +33,10 @@ class Model {
             @Path("id") amigoId: Int,
             @Body payload: LocationPayload
         ): Response<Amigo>
+
+        // Ejercicio 11
+        @GET("api/amigo/byName/{name}")
+        suspend fun getAmigoByName(@Path("name") name: String): Response<Amigo>
     }
 
     data class LocationPayload(val lati: Double, val longi: Double)
