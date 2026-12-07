@@ -37,11 +37,18 @@ class Model {
         // Ejercicio 11
         @GET("api/amigo/byName/{name}")
         suspend fun getAmigoByName(@Path("name") name: String): Response<Amigo>
+
+        // Ejercicio 17
+        @PUT("api/amigo/{id}")
+        suspend fun updateAmigoDeviceToken(
+            @Path("id") amigoId: Int,
+            @Body payload: DeviceTokenPayload
+        ): Response<Amigo>
     }
 
     data class LocationPayload(val lati: Double, val longi: Double)
 
-
+    data class DeviceTokenPayload(val device: String)
 
     //Crea un object RetrofitClient basándote en el que escribiste
     // en la sesión anterior para el conversor de divisas, pero ahora

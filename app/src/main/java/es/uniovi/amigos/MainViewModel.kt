@@ -29,7 +29,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         Log.d("MainViewModel", "MainViewModel created")
-        startPolling() // Empezamos el polling
     }
 
     fun getAmigosList() {
@@ -70,15 +69,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun startPolling() {
-        viewModelScope.launch {
-            while (true) {
-                Log.d("Polling", "Timer disparado, pidiendo amigos...")
-                getAmigosList()
-                delay(5000)
-            }
-        }
-    }
 
     fun startLocationUpdates() {
         // Lanzamos una corutina para consumir asíncronamente del Flow
@@ -138,6 +128,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 // Ejercicio 16: obtener el token del dispositivo (pausa hasta recibirlo)
                 val token = FirebaseMessaging.getInstance().token.await()
                 Log.d("MainViewModel", "Usuario: $userName, Id: $userId, Token: $token")
+
+                // Ejercicio 17: enviar el token al backend (campo "device" del amigo)
+                val tokenResponse = Model.RetrofitClient.api.updateAmigoDeviceToken(
+                    amigo.id,
+                    Model.DeviceTokenPayload(token)
+                )
 
             } catch (e: Exception) {
                 Log.e("MainViewModel", "Excepción al obtener el id de $name", e)
