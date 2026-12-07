@@ -1,6 +1,7 @@
 package es.uniovi.converter
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -9,12 +10,22 @@ import android.view.View
 import android.widget.EditText
 import android.widget.Toast
 import android.widget.Toast.makeText
+import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import java.net.HttpURLConnection
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.URL
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
-    private var euroToDollar: Double = 1.16
     private lateinit var editTextEuros: EditText
     private lateinit var editTextDollars: EditText
+
+    // Nueva declaración: el viewModel
+    private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,6 +34,7 @@ class MainActivity : AppCompatActivity() {
 
         editTextEuros = findViewById(R.id.editTextEuros)
         editTextDollars = findViewById(R.id.editTextDollars)
+        viewModel.fetchExchangeRate()
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -34,14 +46,14 @@ class MainActivity : AppCompatActivity() {
     // Se llama cuando el usuario pulsa el botón
     fun onClickToDollars(view: View) {
         // Hacer algo en respuesta a la pulsación
-        makeText(this, "¡Convirtiendo euros a dolares!", Toast.LENGTH_SHORT).show()
-        convert(editTextEuros, editTextDollars, euroToDollar)
+        val factor = viewModel.euroToDollar
+        convert(editTextEuros, editTextDollars, factor)
     }
 
     fun onClickToEuros(view: View) {
         // Hacer algo en respuesta a la pulsación
-        makeText(this, "¡Convirtiendo dolares a euros!", Toast.LENGTH_SHORT).show()
-        convert(editTextDollars, editTextEuros, 1/euroToDollar)
+        val factor = viewModel.euroToDollar
+        convert(editTextDollars, editTextEuros, 1/factor)
     }
 
     private fun convert(source: EditText, destination: EditText, factor: Double) {
@@ -53,5 +65,6 @@ class MainActivity : AppCompatActivity() {
         }
         destination.setText((value * factor).toString())
     }
+
 }
 
