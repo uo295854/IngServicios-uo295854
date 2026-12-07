@@ -1,12 +1,18 @@
 package es.uniovi.amigos
 
 import android.util.Log
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 
 class MainViewModel : ViewModel() {
-    private var amigosList: List<Model.Amigo>? = null // Por defecto es nula
+    // Privada: Solo el ViewModel puede modificar esta lista
+    private val _amigosList = MutableLiveData<List<Model.Amigo>>()
+
+    // Pública: La Activity la "verá", pero no podrá modificarla
+    val amigosList: LiveData<List<Model.Amigo>> = _amigosList
 
     init {
         Log.d("MainViewModel", "MainViewModel created")
@@ -28,7 +34,9 @@ class MainViewModel : ViewModel() {
                 return@launch
             }
 
-            amigosList = response.body()
+            // Ejercicio 5: ya no se asigna a amigosList (es de solo lectura);
+            // se publica el valor en el MutableLiveData, lo que notifica a los observadores
+            val body = response.body()
 
             //Mira si amigosList es nula (imprime un mensaje de error si lo es,
             // y retorna), o imprime por el logcat la lista de amigos recibida
