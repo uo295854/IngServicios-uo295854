@@ -2,6 +2,7 @@ package es.uniovi.amigos
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.preference.PreferenceManager
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
 
 class MainActivity : AppCompatActivity() {
     private var map: MapView? = null // Referencia al objeto MapView
@@ -40,6 +42,16 @@ class MainActivity : AppCompatActivity() {
             centrarMapaEnEuropa()
         }
 
+        viewModel.amigosList.observe(this) { listaDeAmigos ->
+            // Este bloque de código se ejecutará automáticamente
+            // cada vez que el ViewModel llame a _amigosList.postValue()
+
+            // Por ahora, solo verificamos que funciona:
+            Log.d("MainActivity", "¡Observer notificado! Amigos: $listaDeAmigos")
+
+            paintAmigosList(listaDeAmigos)
+        }
+
         viewModel.getAmigosList()
     }
 
@@ -60,5 +72,24 @@ class MainActivity : AppCompatActivity() {
         mapController?.setZoom(5.5)
         val startPoint = GeoPoint(48.8583, 2.2944)
         mapController?.setCenter(startPoint)
+    }
+
+    private fun addMarker(latitud: Double, longitud: Double, name: String?) {
+        map?.let { mapaNoNulo ->
+            val coords = GeoPoint(latitud, longitud)
+            val startMarker = Marker(mapaNoNulo)
+            startMarker.position = coords
+            startMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            startMarker.title = name
+            mapaNoNulo.overlays.add(startMarker)
+        }
+    }
+
+    fun paintAmigosList(amigos: List<Model.Amigo>){
+        for (amigo in amigos){
+            addMarker(amigo.lati, amigo.longi, amigo.name)
+        }
+        // Forzar el repintado del mapa (si no, no se actualiza hasta que el usuario lo toque)
+        map?.invalidate()
     }
 }

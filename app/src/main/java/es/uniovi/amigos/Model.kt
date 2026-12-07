@@ -31,7 +31,7 @@ class Model {
     // Singleton con el cliente Retrofit, igual que en el conversor de divisas
     object RetrofitClient {
         // URL que te da ngrok (cámbiala cada vez que lances ngrok). Debe acabar en "/"
-        private const val BASE_URL = "https://TU-SUBDOMINIO.ngrok-free.app/"
+        private const val BASE_URL = "https://headroom-barometer-overload.ngrok-free.dev/"
 
         private val retrofit by lazy {
             Retrofit.Builder()
