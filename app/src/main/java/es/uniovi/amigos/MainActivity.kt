@@ -51,8 +51,6 @@ class MainActivity : AppCompatActivity() {
 
             paintAmigosList(listaDeAmigos)
         }
-
-        viewModel.getAmigosList()
     }
 
     override fun onResume() {
@@ -86,6 +84,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun paintAmigosList(amigos: List<Model.Amigo>){
+        // Ejercicio 8: borrar las chinchetas pintadas anteriormente
+        map?.overlays?.clear()
+
         for (amigo in amigos){
             addMarker(amigo.lati, amigo.longi, amigo.name)
         }

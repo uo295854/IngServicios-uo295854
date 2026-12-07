@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainViewModel : ViewModel() {
@@ -16,6 +17,7 @@ class MainViewModel : ViewModel() {
 
     init {
         Log.d("MainViewModel", "MainViewModel created")
+        startPolling() // Empezamos el polling
     }
 
     fun getAmigosList() {
@@ -52,6 +54,16 @@ class MainViewModel : ViewModel() {
                 Log.d("MainViewModel", "Amigos $body")
             } catch (e: Exception) {
                 Log.e("MainViewModel", "Error al obtener amigos", e)
+            }
+        }
+    }
+
+    private fun startPolling() {
+        viewModelScope.launch {
+            while (true) {
+                Log.d("Polling", "Timer disparado, pidiendo amigos...")
+                getAmigosList()
+                delay(5000)
             }
         }
     }
