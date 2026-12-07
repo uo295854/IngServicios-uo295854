@@ -2,6 +2,7 @@ package es.uniovi.amigos
 
 import android.content.Context
 import android.os.Bundle
+import androidx.activity.viewModels
 import androidx.preference.PreferenceManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -15,6 +16,8 @@ import org.osmdroid.views.MapView
 
 class MainActivity : AppCompatActivity() {
     private var map: MapView? = null // Referencia al objeto MapView
+
+    private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +39,8 @@ class MainActivity : AppCompatActivity() {
             map?.setTileSource(TileSourceFactory.MAPNIK)
             centrarMapaEnEuropa()
         }
+
+        viewModel.getAmigosList()
     }
 
     override fun onResume() {
