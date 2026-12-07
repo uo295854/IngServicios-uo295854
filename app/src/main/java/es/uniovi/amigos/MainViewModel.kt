@@ -11,6 +11,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
+    private var userName: String? = null
+
+    // Id del usuario. Es Int? porque al principio no tiene valor (null).
+    // No es private porque la Activity necesitará leerla más adelante.
+    var userId: Int? = null
 
     private val locationFlow = application.createLocationFlow()
 
@@ -99,6 +104,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } else if (result is LocationResult.PermissionDenied) {
                     Log.e("GPS", "Permiso de ubicación denegado.")
                 }
+            }
+        }
+    }
+
+    fun setUserName(name: String) {
+        userName = name
+        Log.d("MainViewModel", "Nombre de usuario establecido: $userName")
+
+        // Esta función se ejecuta desde el hilo GUI, así que la llamada
+        // a la API REST va dentro de un viewModelScope.launch
+        viewModelScope.launch {
+            try {
+                val response = Model.RetrofitClient.api.getAmigoByName(name)
+                if (!response.isSuccessful) {
+                    Log.e("MainViewModel", "Error al obtener el amigo $name: ${response.code()}")
+                    return@launch
+                }
+                val amigo = response.body()
+                if (amigo == null) {
+                    Log.e("MainViewModel", "La respuesta para $name no tiene cuerpo")
+                    return@launch
+                }
+                // Extraer el id del objeto Amigo y guardarlo en userId
+                userId = amigo.id
+                Log.d("MainViewModel", "Id del usuario $name: $userId")
+            } catch (e: Exception) {
+                Log.e("MainViewModel", "Excepción al obtener el id de $name", e)
             }
         }
     }

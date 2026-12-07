@@ -19,6 +19,8 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import androidx.appcompat.app.AlertDialog
+import android.widget.EditText
 
 class MainActivity : AppCompatActivity() {
     private var map: MapView? = null // Referencia al objeto MapView
@@ -56,6 +58,9 @@ class MainActivity : AppCompatActivity() {
             paintAmigosList(listaDeAmigos)
         }
         checkAndRequestLocationPermissions()
+        if (viewModel.userId == null) {
+            askUserName()
+        }
 
     }
 
@@ -133,5 +138,30 @@ class MainActivity : AppCompatActivity() {
             Log.d("Permissions", "No tenemos permisos. Solicitándolos...")
             requestPermissionLauncher.launch(permissionsToRequest)
         }
+    }
+
+    private fun askUserName() {
+        // 1. Crear el constructor del diálogo
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Identificación")
+        builder.setMessage("Introduce tu nombre de usuario:")
+
+        // 2. Crear un EditText para que el usuario escriba
+        val input = EditText(this)
+        builder.setView(input)
+
+        // 3. Configurar el botón "OK"
+        builder.setPositiveButton("Aceptar") { dialog, which ->
+            val name = input.text.toString()
+
+            // 4. ¡LA CONEXIÓN CLAVE!
+            // Si el usuario escribió un nombre, se lo pasamos al ViewModel
+            if (name.isNotBlank()) {
+                viewModel.setUserName(name)
+            }
+        }
+
+        // 5. Mostrar el diálogo
+        builder.show()
     }
 }
