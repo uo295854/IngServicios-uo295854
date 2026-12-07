@@ -9,6 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.tasks.await
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var userName: String? = null
@@ -87,17 +89,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val location = result.location
                     Log.d("GPS", "Nueva ubicación: ${location.latitude}, ${location.longitude}")
 
-                    // Ejercicio 10: enviar la posición al backend (id fijo = 1 por ahora)
-                    try {
-                        val payload = Model.LocationPayload(location.latitude, location.longitude)
-                        val response = Model.RetrofitClient.api.updateAmigoPosition(1, payload)
-                        if (response.isSuccessful) {
-                            Log.d("GPS", "Posición actualizada en el backend")
-                        } else {
-                            Log.e("GPS", "Error al actualizar posición: ${response.code()}")
+                    // Ejercicio 14: usar userId en lugar del id=1 fijo.
+                    // Si todavía no tenemos el id del usuario, no se hace el PUT.
+                    userId?.let { idNoNulo ->
+                        try {
+                            val payload = Model.LocationPayload(location.latitude, location.longitude)
+                            val response = Model.RetrofitClient.api.updateAmigoPosition(idNoNulo, payload)
+                            if (response.isSuccessful) {
+                                Log.d("GPS", "Posición actualizada en el backend")
+                            } else {
+                                Log.e("GPS", "Error al actualizar posición: ${response.code()}")
+                            }
+                        } catch (e: Exception) {
+                            Log.e("GPS", "Excepción al actualizar posición", e)
                         }
-                    } catch (e: Exception) {
-                        Log.e("GPS", "Excepción al actualizar posición", e)
                     }
                 } else if (result is LocationResult.ProviderDisabled) {
                     Log.w("GPS", "El proveedor de GPS está desactivado.")
@@ -129,6 +134,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 // Extraer el id del objeto Amigo y guardarlo en userId
                 userId = amigo.id
                 Log.d("MainViewModel", "Id del usuario $name: $userId")
+
+                // Ejercicio 16: obtener el token del dispositivo (pausa hasta recibirlo)
+                val token = FirebaseMessaging.getInstance().token.await()
+                Log.d("MainViewModel", "Usuario: $userName, Id: $userId, Token: $token")
+
             } catch (e: Exception) {
                 Log.e("MainViewModel", "Excepción al obtener el id de $name", e)
             }
