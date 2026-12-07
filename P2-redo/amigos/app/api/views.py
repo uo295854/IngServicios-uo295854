@@ -1,7 +1,8 @@
 from flask import request, abort, jsonify
 from .. import db
 from . import api
-from ..models import Amigo
+from .. import fcm
+from ..models import Amigo, get_all_devices
 
 @api.route("/amigo/<int:id>")
 def get_amigo(id):
@@ -36,7 +37,7 @@ def edit_amigo(id):
     name = request.json.get("name")
     lati = request.json.get("lati")
     longi = request.json.get("longi")
-    longi = request.json.get("device")
+    device = request.json.get("device")
     if name:
         amigo.name = name
     if lati:
@@ -47,6 +48,7 @@ def edit_amigo(id):
         amigo.device = device    
     if name or lati or longi or device:
         db.session.commit()
+        fcm.notificar_amigos(get_all_devices(), "Amigo se mueve")
     amigodict = {"id": amigo.id, "name": amigo.name,
                  "longi": amigo.longi, "lati": amigo.lati,
                  "device": amigo.device }
@@ -57,6 +59,7 @@ def delete_amigo(id):
     amigo = Amigo.query.get_or_404(id)
     db.session.delete(amigo)
     db.session.commit()
+    fcm.notificar_amigos(get_all_devices(), "Amigo borrado")
     return ('', 204)
 
 @api.route("/amigos", methods=["POST"])
@@ -75,13 +78,14 @@ def new_amigo():
     amigo = Amigo(name=name, lati=lati, longi=longi, device=device)
     db.session.add(amigo)
     db.session.commit()
+    fcm.notificar_amigos(get_all_devices(), "Nuevo amigo")
     amigodict = {"id": amigo.id, "name": amigo.name,
                  "longi": amigo.longi, "lati": amigo.lati,
                  "device": amigo.device}
     return jsonify(amigodict)
 
-    @api.route("/devices")
-    def list_devices():
-        """Lista de todos los device no nulos ni vacíos"""
-        amigos = Amigo.query.filter(Amigo.device.isnot(None), Amigo.device != "").all()
-        return jsonify([a.device for a in amigos])
+@api.route("/devices")
+def list_devices():
+    """Lista de todos los device no nulos ni vacíos"""
+    amigos = Amigo.query.filter(Amigo.device.isnot(None), Amigo.device != "").all()
+    return jsonify([a.device for a in amigos])
