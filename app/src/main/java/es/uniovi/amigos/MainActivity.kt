@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
             paintAmigosList(listaDeAmigos)
         }
         checkAndRequestLocationPermissions()
+
     }
 
     override fun onResume() {
@@ -126,6 +127,7 @@ class MainActivity : AppCompatActivity() {
             { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
         ) {
             Log.d("Permissions", "Permisos ya concedidos. Iniciando GPS.")
+            viewModel.startLocationUpdates()
         } else {
             // Si no los tenemos, lanzamos el diálogo para pedirlos
             Log.d("Permissions", "No tenemos permisos. Solicitándolos...")

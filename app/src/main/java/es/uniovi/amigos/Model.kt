@@ -3,7 +3,10 @@ package es.uniovi.amigos
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 class Model {
 
@@ -22,7 +25,18 @@ class Model {
     interface AmigosApiService {
         @GET("api/amigos")
         suspend fun getAmigos(): Response<List<Amigo>>
+
+        // Ejercicio 10
+        @PUT("api/amigo/{id}")
+        suspend fun updateAmigoPosition(
+            @Path("id") amigoId: Int,
+            @Body payload: LocationPayload
+        ): Response<Amigo>
     }
+
+    data class LocationPayload(val lati: Double, val longi: Double)
+
+
 
     //Crea un object RetrofitClient basándote en el que escribiste
     // en la sesión anterior para el conversor de divisas, pero ahora
@@ -44,6 +58,5 @@ class Model {
             retrofit.create(AmigosApiService::class.java)
         }
     }
-
 
 }

@@ -1,6 +1,8 @@
 package es.uniovi.amigos
 
+import android.app.Application
 import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -8,7 +10,10 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class MainViewModel : ViewModel() {
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val locationFlow = application.createLocationFlow()
+
     // Privada: Solo el ViewModel puede modificar esta lista
     private val _amigosList = MutableLiveData<List<Model.Amigo>>()
 
@@ -64,6 +69,36 @@ class MainViewModel : ViewModel() {
                 Log.d("Polling", "Timer disparado, pidiendo amigos...")
                 getAmigosList()
                 delay(5000)
+            }
+        }
+    }
+
+    fun startLocationUpdates() {
+        // Lanzamos una corutina para consumir asíncronamente del Flow
+        viewModelScope.launch {
+            locationFlow.collect { result ->
+                // Este bloque se llamará cada vez que el Flow emita un valor
+                if (result is LocationResult.NewLocation) {
+                    val location = result.location
+                    Log.d("GPS", "Nueva ubicación: ${location.latitude}, ${location.longitude}")
+
+                    // Ejercicio 10: enviar la posición al backend (id fijo = 1 por ahora)
+                    try {
+                        val payload = Model.LocationPayload(location.latitude, location.longitude)
+                        val response = Model.RetrofitClient.api.updateAmigoPosition(1, payload)
+                        if (response.isSuccessful) {
+                            Log.d("GPS", "Posición actualizada en el backend")
+                        } else {
+                            Log.e("GPS", "Error al actualizar posición: ${response.code()}")
+                        }
+                    } catch (e: Exception) {
+                        Log.e("GPS", "Excepción al actualizar posición", e)
+                    }
+                } else if (result is LocationResult.ProviderDisabled) {
+                    Log.w("GPS", "El proveedor de GPS está desactivado.")
+                } else if (result is LocationResult.PermissionDenied) {
+                    Log.e("GPS", "Permiso de ubicación denegado.")
+                }
             }
         }
     }
